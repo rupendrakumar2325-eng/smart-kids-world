@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#243b83">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/icon-192.png"><title>Smart Kids World</title>
+<style>
+:root{--blue:#243b83;--yellow:#ffe16a;--bg:#f4f6ff;--ink:#18213d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+header{background:linear-gradient(135deg,#243b83,#526bd1);color:white;padding:22px 16px 26px;text-align:center;border-radius:0 0 26px 26px}
+.avatar{font-size:70px;line-height:1.2}.brand{font-size:27px;font-weight:900}.sub{color:var(--yellow);font-weight:700}
+main{max-width:620px;margin:auto;padding:14px}.panel{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 18px #1c2b5510}
+h2{font-size:18px;margin:0 0 12px}.muted{color:#65708c;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+button,select{font:inherit}button{border:0;border-radius:13px;padding:12px 10px;background:#edf0fb;color:#243b83;font-weight:750;min-height:46px}
+button.active,.primary{background:#243b83;color:white}.choice{width:100%;text-align:left;margin:6px 0;background:#f0f2fa;color:#1d2a50}
+.choice:disabled{opacity:1}.choice.correct{background:#d9f7e6;color:#12683a}.choice.wrong{background:#ffe1e1;color:#9d2222}
+select{width:100%;padding:12px;border-radius:12px;border:1px solid #d8def0;background:white;margin:4px 0 12px}
+.question{font-size:21px;font-weight:850;line-height:1.5}.stats{display:flex;justify-content:space-between;font-weight:800;color:#243b83}
+.teacher{background:#fff8d9;border-radius:14px;padding:12px;margin:10px 0;display:flex;gap:10px;align-items:center}
+.teacher span{font-size:36px}.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1}
+footer{text-align:center;color:#7b849b;font-size:12px;padding:20px}
+</style></head>
+<body>
+<header><div class="avatar">👦🏻📚</div><div class="brand">SMART KIDS WORLD</div><div class="sub">खेलो भी, सीखो भी! · Learn & Play!</div></header>
+<main>
+<section class="panel">
+<h2>अपनी भाषा चुनें · Choose Language</h2>
+<div class="grid" id="langs">
+<button data-lang="hi" class="active">🇮🇳 हिंदी</button><button data-lang="en">🇬🇧 English</button><button data-lang="both" style="grid-column:1/-1">🌍 हिंदी + English</button>
+</div>
+<p class="muted" id="langNote">आप बाद में भी भाषा बदल सकते हैं।</p>
+</section>
+<section class="panel">
+<h2 id="classTitle">कक्षा चुनें · Select Class</h2>
+<select id="grade">
+<option value="0">Nursery</option><option value="1">LKG</option><option value="2">UKG</option><option value="3">Class 1</option><option value="4">Class 2</option><option value="5">Class 3</option><option value="6">Class 4</option><option value="7">Class 5</option>
+</select>
+<h2 id="subjectTitle">विषय चुनें · Select Subject</h2>
+<div class="grid" id="subjects"></div>
+</section>
+<section class="panel">
+<div class="stats"><span id="score">⭐ अंक: 0</span><span id="progress">सवाल: 0</span></div>
+<div class="teacher"><span>👦🏻</span><div><b id="teacherTitle">टीचर बोलते हैं · Teacher says</b><div id="teacherLine">चलो पढ़ाई को मजेदार बनाते हैं!</div></div></div>
+<div class="question" id="question">पहले अपनी कक्षा और विषय चुनें।</div>
+<div id="answers"></div>
+<div class="actions" style="margin-top:10px"><button class="primary" id="speak">🔊 सुनें · Listen</button><button id="next">अगला सवाल · Next</button></div>
+<div class="muted" id="feedback" aria-live="polite"></div>
+</section>
+<section class="panel">
+<h2>⭐ मेरी प्रगति · My Progress</h2><p id="progressText">सही जवाब पर 10 अंक मिलेंगे। · Earn 10 points for each correct answer.</p>
+<button id="reset" style="width:100%">गेम रीसेट करें · Reset Game</button>
+</section>
+</main><footer>Smart Kids World · शुरुआती सीखने वाला संस्करण · Learning starter version</footer>
+<script>
+const subjects=[
+ {hi:"हिंदी",en:"Hindi",icon:"📖",items:[
+ ["अ से कौन-सा शब्द शुरू होता है?","Which word starts with अ?","अनार / Pomegranate","कमल / Lotus","मछली / Fish",0],
+ ["आम किस अक्षर से शुरू होता है?","Which letter starts आम (mango)?","आ","क","म",0],
+ ["कमल में कितने अक्षर हैं?","How many letters are in कमल?","3","2","4",0],
+ ["दिन का विलोम क्या है?","What is the opposite of day?","रात / Night","सुबह / Morning","शाम / Evening",0],
+ ["'सुंदर' किसका उदाहरण है?","What kind of word is 'beautiful'?","विशेषण / Adjective","संज्ञा / Noun","क्रिया / Verb",0],
+ ["'दौड़ना' क्या है?","What is 'to run'?","क्रिया / Verb","संज्ञा / Noun","विशेषण / Adjective",0]]},
+ {hi:"अंग्रेजी",en:"English",icon:"🔤",items:[
+ ["A for क्या है?","A is for what?","Apple / सेब","Ball / गेंद","Cat / बिल्ली",0],
+ ["B for क्या है?","B is for what?","Ball / गेंद","Apple / सेब","Dog / कुत्ता",0],
+ ["Cat का अर्थ क्या है?","What does Cat mean?","बिल्ली / Cat","कुत्ता / Dog","गाय / Cow",0],
+ ["Big का opposite क्या है?","What is the opposite of Big?","Small / छोटा","Tall / लंबा","Long / लंबा",0],
+ ["Book का plural क्या है?","What is the plural of Book?","Books","Bookes","Book",0],
+ ["Go का past tense क्या है?","What is the past tense of Go?","Went","Going","Goes",0]]},
+ {hi:"गणित",en:"Maths",icon:"➗",items:[
+ ["1 + 1 कितना है?","What is 1 + 1?","2","3","4",0],
+ ["2 + 3 कितना है?","What is 2 + 3?","5","4","6",0],
+ ["5 × 2 कितना है?","What is 5 × 2?","10","12","8",0],
+ ["25 + 15 कितना है?","What is 25 + 15?","40","35","45",0],
+ ["9 × 7 कितना है?","What is 9 × 7?","63","56","72",0],
+ ["144 ÷ 12 कितना है?","What is 144 ÷ 12?","12","10","14",0]]},
+ {hi:"विज्ञान",en:"Science",icon:"🔬",items:[
+ ["हम किससे देखते हैं?","Which organ helps us see?","आँख / Eyes","कान / Ears","नाक / Nose",0],
+ ["पौधों को बढ़ने के लिए क्या चाहिए?","What do plants need to grow?","पानी / Water","प्लास्टिक / Plastic","पत्थर / Stone",0],
+ ["पानी का सूत्र क्या है?","What is the formula for water?","H₂O","CO₂","O₂",0],
+ ["पृथ्वी को ऊर्जा मुख्यतः कहाँ से मिलती है?","What is Earth's main energy source?","सूर्य / Sun","चाँद / Moon","तारे / Stars",0],
+ ["बल की SI इकाई क्या है?","What is the SI unit of force?","न्यूटन / Newton","जूल / Joule","वाट / Watt",0],
+ ["पौधे प्रकाश संश्लेषण में कौन-सी गैस लेते हैं?","Which gas do plants take in for photosynthesis?","कार्बन डाइऑक्साइड / Carbon dioxide","ऑक्सीजन / Oxygen","नाइट्रोजन / Nitrogen",0]]},
+ {hi:"पर्यावरण",en:"EVS",icon:"🌱",items:[
+ ["कौन-सा जानवर दूध देता है?","Which animal gives us milk?","गाय / Cow","शेर / Lion","बाघ / Tiger",0],
+ ["एक सप्ताह में कितने दिन होते हैं?","How many days are in a week?","7","5","10",0],
+ ["पानी का प्राकृतिक स्रोत कौन-सा है?","Which is a natural source of water?","बारिश / Rain","धुआँ / Smoke","रेत / Sand",0],
+ ["पेड़ हमें क्या देते हैं?","What do trees give us?","ऑक्सीजन / Oxygen","प्लास्टिक / Plastic","धुआँ / Smoke",0],
+ ["पर्यावरण साफ रखने में किसकी जिम्मेदारी है?","Who is responsible for keeping the environment clean?","हम सब / Everyone","केवल शिक्षक / Only teachers","कोई नहीं / Nobody",0],
+ ["पानी बचाना क्यों जरूरी है?","Why is it important to save water?","पानी सीमित है / Water is limited","पानी बेकार है / Water is useless","पानी की जरूरत नहीं / Not needed",0]]},
+ {hi:"सामान्य ज्ञान",en:"GK",icon:"🌍",items:[
+ ["भारत की राजधानी क्या है?","What is the capital of India?","नई दिल्ली / New Delhi","मुंबई / Mumbai","लखनऊ / Lucknow",0],
+ ["भारत का राष्ट्रीय पक्षी कौन है?","What is India's national bird?","मोर / Peacock","तोता / Parrot","कबूतर / Pigeon",0],
+ ["भारत का राष्ट्रीय पशु कौन है?","What is India's national animal?","बाघ / Tiger","हाथी / Elephant","घोड़ा / Horse",0],
+ ["पृथ्वी का प्राकृतिक उपग्रह कौन है?","What is Earth's natural satellite?","चंद्रमा / Moon","सूर्य / Sun","मंगल / Mars",0],
+ ["भारत का राष्ट्रीय फूल कौन-सा है?","What is India's national flower?","कमल / Lotus","गुलाब / Rose","चमेली / Jasmine",0],
+ ["भारत का संविधान कब लागू हुआ?","When did India's Constitution come into effect?","26 जनवरी 1950","15 अगस्त 1947","2 अक्टूबर 1950",0]]}
+];
+const $=id=>document.getElementById(id);
+let lang="both",grade=0,sub=0,index=0,score=0,played=0,answered=false;
+function t(hi,en){return lang==="hi"?hi:lang==="en"?en:hi+" · "+en}
+function setLang(v){lang=v;document.querySelectorAll("#langs button").forEach(b=>b.classList.toggle("active",b.dataset.lang===v));render()}
+document.querySelectorAll("#langs button").forEach(b=>b.onclick=()=>setLang(b.dataset.lang));
+function renderSubjects(){ $("subjects").innerHTML="";subjects.forEach((s,i)=>{let b=document.createElement("button");b.textContent=s.icon+" "+t(s.hi,s.en);b.className=i===sub?"active":"";b.onclick=()=>{sub=i;index=0;answered=false;renderSubjects();renderQuestion()};$("subjects").appendChild(b)})}
+function current(){let item=subjects[sub].items[index%subjects[sub].items.length];let level=Number(grade);let extra=level>=5?" · Challenge":"";
+return {hi:item[0]+extra,en:item[1],opts:[item[2],item[3],item[4]],a:item[5]}}
+function renderQuestion(){let q=current();$("question").textContent=t(q.hi,q.en);$("answers").innerHTML="";q.opts.forEach((opt,i)=>{let b=document.createElement("button");b.className="choice";b.textContent=["A","B","C"][i]+" · "+opt;b.onclick=()=>choose(i,b);b.disabled=answered;$("answers").appendChild(b)});$("feedback").textContent="";$("score").textContent=t("⭐ अंक: "+score,"⭐ Score: "+score);$("progress").textContent=t("सवाल: "+played,"Questions: "+played);$("teacherLine").textContent=t("चलो, इस सवाल का जवाब दें!","Let's answer this question!");}
+function choose(i,btn){if(answered)return;answered=true;played++;let q=current();let buttons=[...$("answers").children];buttons.forEach((b,n)=>{b.disabled=true;if(n===q.a)b.classList.add("correct")});if(i===q.a){score+=10;$("feedback").textContent=t("वाह! शाबाश! 10 अंक मिले।","Excellent! Well done! You earned 10 points.");$("teacherLine").textContent=t("वाह! शाबाश!","Wow! Very good!")}else{btn.classList.add("wrong");$("feedback").textContent=t("कोई बात नहीं। सही जवाब: ","That's okay. Correct answer: ")+q.opts[q.a];$("teacherLine").textContent=t("फिर कोशिश करेंगे!","Let's try again!")}$("score").textContent=t("⭐ अंक: "+score,"⭐ Score: "+score);$("progress").textContent=t("सवाल: "+played,"Questions: "+played)}
+function speak(){let q=current();let text=lang==="hi"?q.hi:lang==="en"?q.en:q.hi+". "+q.en; if(!("speechSynthesis" in window)){ $("feedback").textContent=t("इस डिवाइस में आवाज उपलब्ध नहीं है।","Speech is not available on this device.");return;}speechSynthesis.cancel();let u=new SpeechSynthesisUtterance(text);u.lang=lang==="en"?"en-IN":"hi-IN";u.rate=.88;speechSynthesis.speak(u)}
+$("speak").onclick=speak;$("next").onclick=()=>{index++;answered=false;renderQuestion()};$("grade").onchange=e=>{grade=+e.target.value;index=0;answered=false;renderQuestion()};$("reset").onclick=()=>{score=0;played=0;index=0;answered=false;renderQuestion()};renderSubjects();renderQuestion();
+</script><script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}</script>
+</body></html>
